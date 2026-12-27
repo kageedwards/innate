@@ -1,5 +1,11 @@
 //! Framing tests for `LineCodec` (data-model.md "IPC client": `in_buf` and `out_queue`).
 
+#![allow(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    reason = "test helpers panic on failure"
+)]
+
 use innate_ipc::{FramingError, LineCodec, MAX_OUT_QUEUE, MAX_REQUEST_LINE};
 use proptest::prelude::*;
 

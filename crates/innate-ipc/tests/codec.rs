@@ -1,5 +1,11 @@
 //! Codec tests for the IPC protocol (contracts/ipc.md, protocol version 1).
 
+#![allow(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    reason = "test helpers panic on failure"
+)]
+
 use innate_ipc::{
     AxisSource, ButtonName, ButtonSpec, Command, Diagnostic, Direction, ErrorBody, ErrorCode,
     Event, EventKind, InputEvent, KeySpec, Mode, Output, PressState, Reply, Request, RequestError,
@@ -630,7 +636,10 @@ fn every_event_round_trips_without_id() {
     for event in all_events() {
         let bytes = encode_event(&event);
         let value = parse_line(&bytes);
-        assert!(value.get("id").is_none(), "events carry no id: {value}");
+        // `window_closed` has a window `id` field (contracts/ipc.md); no event has a request id.
+        if !matches!(event, Event::WindowClosed { .. }) {
+            assert!(value.get("id").is_none(), "events carry no id: {value}");
+        }
         assert!(value["event"].is_string());
         let decoded = decode_server_message(&bytes).expect("decodes");
         assert_eq!(decoded, ServerMessage::Event(event));

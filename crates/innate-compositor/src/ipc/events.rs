@@ -1,4 +1,94 @@
-//! IPC event fan-out to subscribed clients.
+//! IPC event fan-out to subscribed clients, and the per-connection buffers it shares with
+//! the server.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use innate_ipc::{Event, EventKind, FramingError, LineCodec, encode_event};
+
+/// An IPC connection; never reused within a session.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
+pub struct ClientId(u64);
+
+#[derive(Debug, Default)]
+struct Connection {
+    codec: LineCodec,
+    subscriptions: BTreeSet<EventKind>,
+}
+
+/// All IPC connections with their framing buffers and subscriptions.
+#[derive(Debug, Default)]
+pub struct Subscribers {
+    next_id: u64,
+    clients: BTreeMap<ClientId, Connection>,
+}
+
+impl Subscribers {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn add(&mut self) -> ClientId {
+        let id = ClientId(self.next_id);
+        self.next_id += 1;
+        self.clients.insert(id, Connection::default());
+        id
+    }
+
+    pub fn remove(&mut self, client: ClientId) {
+        self.clients.remove(&client);
+    }
+
+    #[cfg_attr(not(test), allow(dead_code))]
+    pub fn contains(&self, client: ClientId) -> bool {
+        self.clients.contains_key(&client)
+    }
+
+    /// Adds `kinds` to the client's subscriptions.
+    pub fn subscribe(&mut self, client: ClientId, kinds: impl IntoIterator<Item = EventKind>) {
+        if let Some(connection) = self.clients.get_mut(&client) {
+            connection.subscriptions.extend(kinds);
+        }
+    }
+
+    /// Queues `event` for every client subscribed to its kind. Clients whose backlog would
+    /// exceed the out-queue limit are removed and returned.
+    pub fn emit(&mut self, event: &Event) -> Vec<ClientId> {
+        let kind = event.kind();
+        let line = encode_event(event);
+        let mut dropped = Vec::new();
+        for (id, connection) in &mut self.clients {
+            if connection.subscriptions.contains(&kind) && connection.codec.queue(&line).is_err() {
+                dropped.push(*id);
+            }
+        }
+        for id in &dropped {
+            self.clients.remove(id);
+        }
+        dropped
+    }
+
+    /// Queues a reply line for `client`.
+    pub fn queue(&mut self, client: ClientId, bytes: &[u8]) -> Result<(), FramingError> {
+        match self.clients.get_mut(&client) {
+            Some(connection) => connection.codec.queue(bytes),
+            None => Ok(()),
+        }
+    }
+
+    pub fn codec_mut(&mut self, client: ClientId) -> Option<&mut LineCodec> {
+        self.clients.get_mut(&client).map(|c| &mut c.codec)
+    }
+
+    pub fn pending_output(&self, client: ClientId) -> Option<&[u8]> {
+        self.clients.get(&client).map(|c| c.codec.pending_output())
+    }
+
+    pub fn consume_output(&mut self, client: ClientId, n: usize) {
+        if let Some(connection) = self.clients.get_mut(&client) {
+            connection.codec.consume_output(n);
+        }
+    }
+}
 
 #[cfg(test)]
 mod tests {

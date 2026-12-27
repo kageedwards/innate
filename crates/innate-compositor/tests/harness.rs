@@ -1,5 +1,11 @@
 //! The test-only IPC harness (`test.input`, `test.capture`, `test.stats`) with no clients.
 
+#![allow(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    reason = "test helpers panic on failure"
+)]
+
 use std::time::{Duration, Instant};
 
 use innate_ipc::{ClientError, Command, ErrorCode, ServerMessage};

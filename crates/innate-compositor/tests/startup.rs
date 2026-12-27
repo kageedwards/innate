@@ -1,5 +1,11 @@
 //! Headless startup, runtime files and the basic IPC commands (contracts/ipc.md, cli.md).
 
+#![allow(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    reason = "test helpers panic on failure"
+)]
+
 use std::fs;
 use std::os::unix::fs::{FileTypeExt, PermissionsExt};
 use std::os::unix::net::UnixListener;

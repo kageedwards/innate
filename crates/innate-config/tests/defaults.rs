@@ -1,5 +1,11 @@
 //! Built-in defaults (contracts/config.md "Schema and defaults", research R13).
 
+#![allow(
+    clippy::expect_used,
+    clippy::unwrap_used,
+    reason = "test helpers panic on failure"
+)]
+
 use std::fs;
 
 use innate_config::{
