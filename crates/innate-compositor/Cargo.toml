@@ -18,6 +18,7 @@ testing = []
 xwayland = ["smithay/xwayland"]
 
 [dependencies]
+innate-ipc.workspace = true
 smithay = { workspace = true, features = [
     "backend_drm",
     "backend_gbm",
@@ -33,6 +34,17 @@ smithay = { workspace = true, features = [
 
 [dev-dependencies]
 innate-testkit.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+
+# Integration suites drive the headless backend and test-only IPC.
+[[test]]
+name = "startup"
+required-features = ["testing"]
+
+[[test]]
+name = "harness"
+required-features = ["testing"]
 
 [lints]
 workspace = true
