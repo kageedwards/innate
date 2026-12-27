@@ -1,0 +1,38 @@
+[package]
+name = "innate-compositor"
+description = "The Innate Wayland compositor"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[[bin]]
+name = "innate"
+path = "src/main.rs"
+
+[features]
+# Test-only IPC (input injection, capture, stats); compiled out of normal builds.
+testing = []
+xwayland = ["smithay/xwayland"]
+
+[dependencies]
+smithay = { workspace = true, features = [
+    "backend_drm",
+    "backend_gbm",
+    "backend_libinput",
+    "backend_udev",
+    "backend_session_libseat",
+    "backend_winit",
+    "renderer_gl",
+    "renderer_pixman",
+    "desktop",
+    "wayland_frontend",
+] }
+
+[dev-dependencies]
+innate-testkit.workspace = true
+
+[lints]
+workspace = true

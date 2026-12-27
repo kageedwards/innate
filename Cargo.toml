@@ -1,0 +1,60 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/innate-windows",
+    "crates/innate-config",
+    "crates/innate-ipc",
+    "crates/innate-compositor",
+    "crates/innate-testkit",
+    "crates/innatectl",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "MPL-2.0"
+repository = "https://github.com/kageedwards/innate"
+
+[workspace.dependencies]
+# Internal crates
+innate-windows = { path = "crates/innate-windows" }
+innate-config = { path = "crates/innate-config" }
+innate-ipc = { path = "crates/innate-ipc" }
+innate-testkit = { path = "crates/innate-testkit" }
+
+# Compositor library (exact version locked in Cargo.lock; upgrades go in isolated commits)
+smithay = { version = "0.7.1", default-features = false }
+calloop = "0.14"
+xkbcommon = "0.8"
+
+# Configuration, IPC, logging, session
+kdl = "6"
+miette = "7"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+notify = "8"
+sd-notify = "0.4"
+png = "0.18"
+clap = { version = "4", features = ["derive"] }
+
+# Test-only
+proptest = "1"
+wayland-client = "0.31"
+wayland-protocols = { version = "0.32", features = ["client"] }
+tempfile = "3"
+insta = "1"
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+
+# Optional development override: use the local Smithay checkout (branch innate/v0.7.1).
+# [patch.crates-io]
+# smithay = { path = "../smithay" }

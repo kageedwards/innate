@@ -1,0 +1,12 @@
+[package]
+name = "innate-config"
+description = "Innate KDL configuration: parsing, validation, defaults and diffing (Smithay-free)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish = false
+
+[lints]
+workspace = true
